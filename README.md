@@ -4,11 +4,11 @@ A conversational Voice AI Patient Registration system built with **FastAPI**, **
 
 ---
 
-## Live Demo Details (Fill Before Submission)
-- **US Phone Number:** `<ADD_YOUR_VAPI_US_PHONE_NUMBER>`
-- **API Base URL:** `<ADD_YOUR_DEPLOYED_BASE_URL>`
-- **Dashboard URL:** `<ADD_YOUR_DEPLOYED_BASE_URL>/`
-- **API Docs (Swagger):** `<ADD_YOUR_DEPLOYED_BASE_URL>/docs`
+## Live Demo Details
+- **US Phone Number:** `+19842991466` (`+1 (984) 299-1466`)
+- **API Base URL:** `https://carecloud-voice-registration-a4ct.onrender.com`
+- **Dashboard URL:** `https://carecloud-voice-registration-a4ct.onrender.com/`
+- **API Docs (Swagger):** `https://carecloud-voice-registration-a4ct.onrender.com/docs`
 
 ---
 

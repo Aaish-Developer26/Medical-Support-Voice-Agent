@@ -35,7 +35,7 @@ def build_assistant_payload(base_url: str, webhook_secret: str = "") -> dict:
         server_config["secret"] = webhook_secret
 
     return {
-        "name": "CareCloud Patient Registration Coordinator",
+        "name": "CareCloud Patient Intake Agent",
         "firstMessage": FIRST_MESSAGE,
         "transcriber": {
             "provider": "deepgram",
@@ -50,8 +50,9 @@ def build_assistant_payload(base_url: str, webhook_secret: str = "") -> dict:
             "tools": get_vapi_tools(webhook_url),
         },
         "voice": {
-            "provider": "11labs",
-            "voiceId": "21m00Tcm4TlvDq8ikWAM",  # Rachel (warm, natural female voice)
+            "provider": "openai",
+            "model": "tts-1",
+            "voiceId": "nova",
         },
         "server": server_config,
         "serverMessages": ["tool-calls", "end-of-call-report"],
