@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareCloud | Voice AI Patient Registration Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid #e11d48;
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: #94a3b8; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(22, 163, 74, 0.18);
+      color: #86efac;
+    }
+    .badge-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.15);
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #f1f5f9; color: var(--text); border-color: #cbd5e1; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: #f8fafc; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.05rem; }
+    .modal-body { padding: 20px; }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: #334155; }
+    .req { color: var(--danger); }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert.error { display: block; background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+    .alert.success { display: block; background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .detail-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .detail-key { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .detail-val { font-size: 0.9rem; font-weight: 600; margin-top: 2px; word-break: break-word; }
+
+    .transcript-box {
+      white-space: pre-wrap;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>CareCloud Voice AI — Patient Registration</h1>
+      <p>Real-time intake records persisted from voice calls and REST API</p>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge" id="apiStatusBadge" style="background:rgba(148,163,184,0.2); color:#cbd5e1;"><span class="badge-dot" id="apiStatusDot" style="background:#94a3b8;"></span> <span id="apiStatusText">Checking API...</span></span>
+      <label style="font-size:0.82rem; display:flex; align-items:center; gap:5px; cursor:pointer;">
+        <input type="checkbox" id="autoRefreshToggle" checked /> Auto-refresh (10s)
+      </label>
+      <button class="btn btn-secondary btn-sm" onclick="refreshAll()">Refresh</button>
+      <button class="btn btn-primary btn-sm" onclick="openCreateModal()">+ New Patient</button>
+      <a class="btn btn-secondary btn-sm" id="apiDocsLink" href="/docs" target="_blank" style="text-decoration:none;">API Docs</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="connectionBanner" class="alert" style="margin-bottom:16px;"></div>
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Active Patients</div>
+        <div class="stat-value" id="statTotalPatients">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Registered Today (UTC)</div>
+        <div class="stat-value" id="statTodayPatients">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Voice Call Logs</div>
+        <div class="stat-value" id="statTotalCalls">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabPatients" onclick="switchTab('patients')">Patients</button>
+          <button class="tab-btn" id="tabCalls" onclick="switchTab('calls')">Voice Call Logs</button>
+        </div>
+
+        <form class="filters" id="filterForm" onsubmit="event.preventDefault(); fetchPatients();">
+          <input type="text" id="filterLastName" placeholder="Last name (e.g. Doe)" />
+          <input type="text" id="filterDob" placeholder="DOB (MM/DD/YYYY)" style="width:145px;" />
+          <input type="text" id="filterPhone" placeholder="Phone (10 digits)" style="width:145px;" />
+          <button type="submit" class="btn btn-primary btn-sm">Search</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearFilters()">Clear</button>
+        </form>
+      </div>
+
+      <div id="patientsView" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient Name</th>
+              <th>DOB</th>
+              <th>Sex</th>
+              <th>Phone</th>
+              <th>Location</th>
+              <th>Insurance</th>
+              <th>Language</th>
+              <th>Registered (UTC)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="patientsBody">
+            <tr><td colspan="9" class="empty-state">Loading patients...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="callsView" class="table-wrap" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Call ID</th>
+              <th>Caller Phone</th>
+              <th>Ended Reason</th>
+              <th>Summary</th>
+              <th>Timestamp (UTC)</th>
+              <th>Transcript</th>
+            </tr>
+          </thead>
+          <tbody id="callsBody">
+            <tr><td colspan="6" class="empty-state">No voice call logs yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create / Edit Patient Modal -->
+  <div class="modal-backdrop" id="formModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="formModalTitle">Register Patient</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('formModal')">Close</button>
+      </div>
+      <form id="patientForm" onsubmit="submitPatientForm(event)">
+        <div class="modal-body">
+          <div id="formAlert" class="alert"></div>
+          <input type="hidden" id="editPatientId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>First Name <span class="req">*</span></label>
+              <input id="first_name" required placeholder="Jane" />
+            </div>
+            <div class="form-group">
+              <label>Last Name <span class="req">*</span></label>
+              <input id="last_name" required placeholder="Doe" />
+            </div>
+            <div class="form-group">
+              <label>Date of Birth (MM/DD/YYYY) <span class="req">*</span></label>
+              <input id="date_of_birth" required placeholder="04/12/1988" />
+            </div>
+            <div class="form-group">
+              <label>Sex <span class="req">*</span></label>
+              <select id="sex" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Decline to Answer">Decline to Answer</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Phone Number (10 digits) <span class="req">*</span></label>
+              <input id="phone_number" required placeholder="3055550142" />
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input id="email" type="email" placeholder="jane@example.com" />
+            </div>
+            <div class="form-group">
+              <label>Address Line 1 <span class="req">*</span></label>
+              <input id="address_line_1" required placeholder="1420 Brickell Ave" />
+            </div>
+            <div class="form-group">
+              <label>Address Line 2</label>
+              <input id="address_line_2" placeholder="Apt 4B" />
+            </div>
+            <div class="form-group">
+              <label>City <span class="req">*</span></label>
+              <input id="city" required placeholder="Miami" />
+            </div>
+            <div class="form-group">
+              <label>State (2-letter) <span class="req">*</span></label>
+              <input id="state" required maxlength="2" placeholder="FL" />
+            </div>
+            <div class="form-group">
+              <label>ZIP Code <span class="req">*</span></label>
+              <input id="zip_code" required placeholder="33131" />
+            </div>
+            <div class="form-group">
+              <label>Preferred Language</label>
+              <input id="preferred_language" placeholder="English" value="English" />
+            </div>
+            <div class="form-group">
+              <label>Insurance Provider</label>
+              <input id="insurance_provider" placeholder="BlueCross BlueShield" />
+            </div>
+            <div class="form-group">
+              <label>Insurance Member ID</label>
+              <input id="insurance_member_id" placeholder="BCBS994821" />
+            </div>
+            <div class="form-group">
+              <label>Emergency Contact Name</label>
+              <input id="emergency_contact_name" placeholder="John Doe" />
+            </div>
+            <div class="form-group">
+              <label>Emergency Contact Phone</label>
+              <input id="emergency_contact_phone" placeholder="3055550199" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('formModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="savePatientBtn">Save Patient</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Details / Transcript Modal -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="detailModalTitle">Patient Record</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('detailModal')">Close</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentPatients = [];
+    let currentCalls = [];
+    let activeTab = "patients";
+
+    // If opened via file:// or a static preview server (e.g. VS Code Live Server on 5500),
+    // automatically target the local FastAPI backend on port 8000.
+    const API_BASE = (() => {
+      if (window.location.protocol === "file:") return "http://127.0.0.1:8000";
+      const port = window.location.port;
+      if (["5500", "5501", "5502", "3000", "5173"].includes(port)) {
+        return "http://127.0.0.1:8000";
+      }
+      return "";
+    })();
+
+    if (API_BASE) {
+      document.getElementById("apiDocsLink").href = `${API_BASE}/docs`;
+    }
+
+    async function safeJson(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        const preview = text.trim().slice(0, 80);
+        throw new Error(
+          `Expected JSON from API (${res.status}), got: ${preview || "empty response"}. ` +
+          `Make sure FastAPI is running and open http://127.0.0.1:8000/ directly.`
+        );
+      }
+    }
+
+    function setApiStatus(connected, message) {
+      const badge = document.getElementById("apiStatusBadge");
+      const dot = document.getElementById("apiStatusDot");
+      const text = document.getElementById("apiStatusText");
+      const banner = document.getElementById("connectionBanner");
+
+      if (connected) {
+        badge.style.background = "rgba(22, 163, 74, 0.18)";
+        badge.style.color = "#86efac";
+        dot.style.background = "#22c55e";
+        text.textContent = "API Connected";
+        banner.className = "alert";
+        banner.textContent = "";
+      } else {
+        badge.style.background = "rgba(220, 38, 38, 0.25)";
+        badge.style.color = "#fca5a5";
+        dot.style.background = "#ef4444";
+        text.textContent = "API Offline";
+        banner.className = "alert error";
+        banner.textContent = message || "Cannot reach FastAPI backend. Start it with: uvicorn app.main:app --host 0.0.0.0 --port 8000";
+      }
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/health`);
+        const json = await safeJson(res);
+        if (res.ok && json.data && json.data.status === "healthy") {
+          setApiStatus(true);
+          return true;
+        }
+        setApiStatus(false, "API health check returned an unexpected response.");
+        return false;
+      } catch (err) {
+        setApiStatus(false, err.message);
+        return false;
+      }
+    }
+
+    function formatPhone(phone) {
+      if (!phone) return "—";
+      const d = String(phone).replace(/\D/g, "");
+      if (d.length === 10) return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
+      return phone;
+    }
+
+    function formatUtc(iso) {
+      if (!iso) return "—";
+      return new Date(iso).toISOString().replace("T", " ").slice(0, 19);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function fetchPatients() {
+      const params = new URLSearchParams();
+      const ln = document.getElementById("filterLastName").value.trim();
+      const dob = document.getElementById("filterDob").value.trim();
+      const ph = document.getElementById("filterPhone").value.trim();
+      if (ln) params.set("last_name", ln);
+      if (dob) params.set("date_of_birth", dob);
+      if (ph) params.set("phone_number", ph);
+
+      const url = `${API_BASE}/patients` + (params.toString() ? `?${params.toString()}` : "");
+      try {
+        const res = await fetch(url);
+        const json = await safeJson(res);
+        if (!res.ok || json.error) {
+          document.getElementById("patientsBody").innerHTML =
+            `<tr><td colspan="9" class="empty-state" style="color:#dc2626;">${escapeHtml(json.error || "Failed to load patients")}</td></tr>`;
+          return;
+        }
+        setApiStatus(true);
+        currentPatients = json.data || [];
+        renderPatients(currentPatients);
+      } catch (err) {
+        setApiStatus(false, err.message);
+        document.getElementById("patientsBody").innerHTML =
+          `<tr><td colspan="9" class="empty-state" style="color:#dc2626;">${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderPatients(list) {
+      document.getElementById("statTotalPatients").textContent = list.length;
+      const todayUtc = new Date().toISOString().slice(0, 10);
+      const todayCount = list.filter(p => (p.created_at || "").startsWith(todayUtc)).length;
+      document.getElementById("statTodayPatients").textContent = todayCount;
+
+      const tbody = document.getElementById("patientsBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">No patient records match your criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(p => `
+        <tr>
+          <td><strong>${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</strong></td>
+          <td>${escapeHtml(p.date_of_birth)}</td>
+          <td>${escapeHtml(p.sex)}</td>
+          <td>${escapeHtml(formatPhone(p.phone_number))}</td>
+          <td>${escapeHtml(p.city)}, ${escapeHtml(p.state)} ${escapeHtml(p.zip_code)}</td>
+          <td>${p.insurance_provider ? `<span class="pill">${escapeHtml(p.insurance_provider)}</span>` : "—"}</td>
+          <td>${escapeHtml(p.preferred_language || "English")}</td>
+          <td>${escapeHtml(formatUtc(p.created_at))}</td>
+          <td>
+            <button class="btn btn-secondary btn-sm" onclick="viewPatient('${p.patient_id}')">View</button>
+            <button class="btn btn-secondary btn-sm" onclick="openEditModal('${p.patient_id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deletePatient('${p.patient_id}', '${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function fetchCalls() {
+      try {
+        const res = await fetch(`${API_BASE}/calls`);
+        const json = await safeJson(res);
+        currentCalls = json.data || [];
+        document.getElementById("statTotalCalls").textContent = currentCalls.length;
+        renderCalls(currentCalls);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderCalls(list) {
+      const tbody = document.getElementById("callsBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No voice call logs recorded yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(c => `
+        <tr>
+          <td><code>${escapeHtml(c.call_id.slice(0, 14))}...</code></td>
+          <td>${escapeHtml(formatPhone(c.caller_phone || "Unknown"))}</td>
+          <td>${escapeHtml(c.ended_reason || c.status)}</td>
+          <td style="max-width:300px; white-space:normal;">${escapeHtml(c.summary || "—")}</td>
+          <td>${escapeHtml(formatUtc(c.created_at))}</td>
+          <td><button class="btn btn-secondary btn-sm" onclick="viewCall('${escapeHtml(c.call_id)}')">View Transcript</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tabPatients").classList.toggle("active", tab === "patients");
+      document.getElementById("tabCalls").classList.toggle("active", tab === "calls");
+      document.getElementById("patientsView").style.display = tab === "patients" ? "block" : "none";
+      document.getElementById("callsView").style.display = tab === "calls" ? "block" : "none";
+      document.getElementById("filterForm").style.display = tab === "patients" ? "flex" : "none";
+    }
+
+    function clearFilters() {
+      document.getElementById("filterLastName").value = "";
+      document.getElementById("filterDob").value = "";
+      document.getElementById("filterPhone").value = "";
+      fetchPatients();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function setFormAlert(type, message) {
+      const el = document.getElementById("formAlert");
+      el.className = "alert" + (type ? ` ${type}` : "");
+      el.textContent = message || "";
+    }
+
+    const FORM_FIELDS = [
+      "first_name", "last_name", "date_of_birth", "sex", "phone_number", "email",
+      "address_line_1", "address_line_2", "city", "state", "zip_code",
+      "preferred_language", "insurance_provider", "insurance_member_id",
+      "emergency_contact_name", "emergency_contact_phone"
+    ];
+
+    function openCreateModal() {
+      document.getElementById("formModalTitle").textContent = "Register New Patient";
+      document.getElementById("editPatientId").value = "";
+      document.getElementById("patientForm").reset();
+      document.getElementById("preferred_language").value = "English";
+      setFormAlert("", "");
+      openModal("formModal");
+    }
+
+    function openEditModal(patientId) {
+      const p = currentPatients.find(item => item.patient_id === patientId);
+      if (!p) return;
+      document.getElementById("formModalTitle").textContent = `Edit Patient — ${p.first_name} ${p.last_name}`;
+      document.getElementById("editPatientId").value = p.patient_id;
+      FORM_FIELDS.forEach(field => {
+        const el = document.getElementById(field);
+        if (el) el.value = p[field] ?? "";
+      });
+      setFormAlert("", "");
+      openModal("formModal");
+    }
+
+    async function submitPatientForm(event) {
+      event.preventDefault();
+      setFormAlert("", "");
+      const patientId = document.getElementById("editPatientId").value;
+      const payload = {};
+      FORM_FIELDS.forEach(field => {
+        const val = document.getElementById(field).value.trim();
+        payload[field] = val === "" ? null : val;
+      });
+      if (!payload.preferred_language) payload.preferred_language = "English";
+
+      const url = patientId ? `${API_BASE}/patients/${patientId}` : `${API_BASE}/patients`;
+      const method = patientId ? "PUT" : "POST";
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const json = await safeJson(res);
+        if (!res.ok || json.error) {
+          setFormAlert("error", json.error || "Validation error");
+          return;
+        }
+        closeModal("formModal");
+        fetchPatients();
+      } catch (err) {
+        setFormAlert("error", err.message || "Network error communicating with API.");
+      }
+    }
+
+    function viewPatient(patientId) {
+      const p = currentPatients.find(item => item.patient_id === patientId);
+      if (!p) return;
+      document.getElementById("detailModalTitle").textContent = `${p.first_name} ${p.last_name}`;
+      const entries = [
+        ["Patient ID", p.patient_id],
+        ["Full Name", `${p.first_name} ${p.last_name}`],
+        ["Date of Birth", p.date_of_birth],
+        ["Sex", p.sex],
+        ["Phone", formatPhone(p.phone_number)],
+        ["Email", p.email || "—"],
+        ["Address", [p.address_line_1, p.address_line_2].filter(Boolean).join(", ")],
+        ["City / State / ZIP", `${p.city}, ${p.state} ${p.zip_code}`],
+        ["Insurance Provider", p.insurance_provider || "—"],
+        ["Member ID", p.insurance_member_id || "—"],
+        ["Preferred Language", p.preferred_language || "English"],
+        ["Emergency Contact", p.emergency_contact_name ? `${p.emergency_contact_name} (${formatPhone(p.emergency_contact_phone)})` : "—"],
+        ["Created At (UTC)", formatUtc(p.created_at)],
+        ["Updated At (UTC)", formatUtc(p.updated_at)],
+      ];
+      document.getElementById("detailModalBody").innerHTML = `
+        <div class="detail-grid">
+          ${entries.map(([k, v]) => `
+            <div class="detail-item">
+              <div class="detail-key">${escapeHtml(k)}</div>
+              <div class="detail-val">${escapeHtml(v)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      openModal("detailModal");
+    }
+
+    function viewCall(callId) {
+      const c = currentCalls.find(item => item.call_id === callId);
+      if (!c) return;
+      document.getElementById("detailModalTitle").textContent = `Voice Call Log`;
+      document.getElementById("detailModalBody").innerHTML = `
+        <div class="detail-grid" style="margin-bottom:14px;">
+          <div class="detail-item"><div class="detail-key">Call ID</div><div class="detail-val">${escapeHtml(c.call_id)}</div></div>
+          <div class="detail-item"><div class="detail-key">Caller Phone</div><div class="detail-val">${escapeHtml(formatPhone(c.caller_phone || "Unknown"))}</div></div>
+          <div class="detail-item"><div class="detail-key">Ended Reason</div><div class="detail-val">${escapeHtml(c.ended_reason || c.status)}</div></div>
+          <div class="detail-item"><div class="detail-key">Patient ID</div><div class="detail-val">${escapeHtml(c.patient_id || "Unlinked")}</div></div>
+        </div>
+        <div><strong>Summary:</strong> ${escapeHtml(c.summary || "No summary")}</div>
+        <div style="margin-top:12px;"><strong>Transcript:</strong></div>
+        <div class="transcript-box">${escapeHtml(c.transcript || "No transcript captured.")}</div>
+      `;
+      openModal("detailModal");
+    }
+
+    async function deletePatient(patientId, fullName) {
+      if (!confirm(`Soft-delete patient record for ${fullName}?`)) return;
+      try {
+        const res = await fetch(`${API_BASE}/patients/${patientId}`, { method: "DELETE" });
+        if (res.ok) fetchPatients();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function refreshAll() {
+      checkHealth();
+      fetchPatients();
+      fetchCalls();
+    }
+
+    refreshAll();
+    setInterval(() => {
+      if (document.getElementById("autoRefreshToggle").checked) {
+        refreshAll();
+      }
+    }, 10000);
+  </script>
+</body>
+</html>
